@@ -54,12 +54,14 @@ BacaMudah menggabungkan tiga hal dalam satu website gratis berbahasa Indonesia, 
 |---|---|
 | **Input materi** | Tempel teks (maks. 15.000 karakter) atau unggah PDF berisi teks (maks. 4 MB). Teks dari PDF muncul di kolom input agar bisa dicek dulu. |
 | **4 mode AI** | **Teks Sederhana** (kalimat pendek, kata sehari-hari), **Poin-Poin** (5-10 poin utama), **Analogi** (perumpamaan sehari-hari), **Istilah Sulit** (daftar istilah dan artinya). Istilah penting ditebalkan. |
+| **Jenjang pembaca** | Pilih **SD**, **SMP**, **SMA**, atau **Mahasiswa**. Jenjang mengatur panjang kalimat (sekitar 10 kata untuk SD sampai 20 kata untuk mahasiswa) dan pilihan kata di keempat mode. Pilihan bawaannya SMP. |
+| **Bandingkan dengan materi asli** | Materi asli bisa dibuka tepat di bawah hasil, agar hasil AI mudah dicek, terutama angka, nama, dan definisi penting. |
 | **Tampilan ramah disleksia** | Huruf OpenDyslexic / Lexend / biasa, ukuran 16-28 px, jarak baris 1,5-2,5, jarak antarhuruf, 4 warna latar lembut (krem, kuning pucat, biru muda, gelap lembut), penggaris baca, dan Bionic Reading. Pilihan tersimpan di browser. |
-| **Baca nyaring + sorot kalimat** | Hasil dibacakan dengan suara bahasa Indonesia dari browser. Kalimat yang sedang dibaca disorot agar tidak kehilangan baris. Kecepatan 0,75x / 1x / 1,25x. |
+| **Baca nyaring + sorot kalimat** | Hasil dibacakan dengan suara bahasa Indonesia dari browser. Kalimat yang sedang dibaca disorot agar tidak kehilangan baris. Kecepatan 0,75x / 1x / 1,25x. Jika perangkat punya lebih dari satu suara bahasa Indonesia, pengguna bisa memilih suaranya. |
 | **Kamus kontekstual** | Ketuk istilah bergaris putus-putus, atau blok kata lain di hasil, untuk melihat artinya sesuai kalimatnya, tanpa pindah halaman. |
-| **Kuis pemahaman** | AI membuat 3-5 soal pilihan ganda dari materi. Satu soal per layar, langsung ada umpan balik dan penjelasan, lalu skor akhir. |
+| **Kuis pemahaman** | AI membuat 3-5 soal pilihan ganda dari materi. Satu soal per layar, langsung ada umpan balik dan penjelasan, lalu skor akhir. Setelah itu, pengguna bisa mengulang soal yang salah saja. |
 | **Salin dan unduh** | Salin ke clipboard, unduh .txt, atau unduh **PDF "ramah baca"** yang memakai huruf, ukuran, warna, dan Bionic Reading pilihan pengguna. |
-| **Riwayat materi** | Lima materi terakhir beserta hasil dan skor kuisnya tersimpan di browser, bisa dibuka lagi tanpa menunggu AI. |
+| **Riwayat materi** | Lima materi terakhir beserta mode, jenjang, hasil, dan skor kuisnya tersimpan di browser, bisa dibuka lagi tanpa menunggu AI. |
 | **Demo satu klik** | Tombol **Coba demo** menampilkan contoh hasil, perbandingan sebelum dan sesudah, lalu menuntun ke baca nyaring dan kuis. |
 | **Halaman Tentang** | Penjelasan masalah, cara pakai, penggunaan AI, privasi, dan batasan. |
 
@@ -76,6 +78,8 @@ Aksesibilitas adalah inti dari BacaMudah, bukan tambahan.
 - Tombol berukuran besar dan berlabel teks, bukan ikon saja.
 - Tampilan dibuat mobile-first. Semua fitur bisa dipakai di layar 360 px tanpa geser ke samping.
 - Pesan error memakai bahasa yang ramah, dan setiap kegagalan AI punya tombol **Coba lagi**.
+- Bionic Reading hanya mengubah susunan kata saat dinyalakan, sehingga pembaca layar tetap membaca kata secara utuh.
+- Skor Lighthouse (diuji lewat PageSpeed Insights, 20 November 2026): **100** untuk Performance, Accessibility, Best Practices, dan SEO, di HP maupun desktop.
 
 ---
 
@@ -83,15 +87,15 @@ Aksesibilitas adalah inti dari BacaMudah, bukan tambahan.
 
 ```
 Browser (HTML, CSS, JavaScript)
-   │  teks materi / file PDF
-   ▼
+   â  teks materi / file PDF
+   â¼
 Server Flask (Python)
-   ├─ pypdf ............ mengambil teks dari PDF
-   ├─ prompts.py ....... menyusun perintah untuk AI
-   ├─ ai.py ............ memanggil Gemini API dan memeriksa jawabannya
-   └─ rate_limit.py .... membatasi 20 permintaan per menit per perangkat
-   │
-   ▼
+   ââ pypdf ............ mengambil teks dari PDF
+   ââ prompts.py ....... menyusun perintah untuk AI
+   ââ ai.py ............ memanggil Gemini API dan memeriksa jawabannya
+   ââ rate_limit.py .... membatasi 20 permintaan per menit per perangkat
+   â
+   â¼
 Gemini API (Google)
 ```
 
@@ -109,10 +113,10 @@ Gemini API (Google)
 | GET | `/` | Halaman utama |
 | GET | `/tentang` | Halaman Tentang |
 | GET | `/health` | Cek status server |
-| POST | `/api/extract-pdf` | Unggah PDF → `{ "text": "..." }` |
-| POST | `/api/process` | `{ "text", "mode" }` → `{ "result": "..." }` |
-| POST | `/api/quiz` | `{ "text" }` → `{ "questions": [...] }` |
-| POST | `/api/define` | `{ "term", "context" }` → `{ "term", "definition" }` |
+| POST | `/api/extract-pdf` | Unggah PDF â `{ "text": "..." }` |
+| POST | `/api/process` | `{ "text", "mode", "level" }` â `{ "result": "..." }` (`level`: `sd`, `smp`, `sma`, atau `mahasiswa`; bawaan `smp`) |
+| POST | `/api/quiz` | `{ "text" }` â `{ "questions": [...] }` |
+| POST | `/api/define` | `{ "term", "context" }` â `{ "term", "definition" }` |
 
 Semua error API dikembalikan sebagai JSON `{ "error": "pesan ramah" }` dengan status code yang sesuai.
 
@@ -120,20 +124,20 @@ Semua error API dikembalikan sebagai JSON `{ "error": "pesan ramah" }` dengan st
 
 ```
 bacamudah/
-├── app.py              # Aplikasi Flask: halaman, endpoint API, penanganan error
-├── ai.py               # Pemanggil Gemini, coba ulang, dan validasi kuis
-├── prompts.py          # Template perintah AI untuk tiap mode, kuis, dan kamus
-├── pdf_utils.py        # Mengambil teks dari PDF
-├── rate_limit.py       # Pembatas jumlah permintaan per perangkat
-├── templates/          # Halaman HTML (Jinja2)
-├── public/static/
-│   ├── css/style.css   # Seluruh tampilan, termasuk 4 tema warna
-│   ├── js/             # app, settings, tts, quiz, dictionary, history, pdf-export, demo
-│   ├── fonts/          # Lexend dan OpenDyslexic (di-host sendiri) + font untuk PDF
-│   └── img/logo.svg
-├── sample/             # Contoh materi dan data demo
-├── requirements.txt
-└── .env.example        # Contoh variabel lingkungan (tanpa key asli)
+âââ app.py              # Aplikasi Flask: halaman, endpoint API, penanganan error
+âââ ai.py               # Pemanggil Gemini, coba ulang, dan validasi kuis
+âââ prompts.py          # Template perintah AI untuk tiap mode, kuis, dan kamus
+âââ pdf_utils.py        # Mengambil teks dari PDF
+âââ rate_limit.py       # Pembatas jumlah permintaan per perangkat
+âââ templates/          # Halaman HTML (Jinja2)
+âââ public/static/
+â   âââ css/style.css   # Seluruh tampilan, termasuk 4 tema warna
+â   âââ js/             # app, settings, tts, quiz, dictionary, history, pdf-export, demo
+â   âââ fonts/          # Lexend dan OpenDyslexic (di-host sendiri) + font untuk PDF
+â   âââ img/logo.svg
+âââ sample/             # Contoh materi dan data demo
+âââ requirements.txt
+âââ .env.example        # Contoh variabel lingkungan (tanpa key asli)
 ```
 
 ---
@@ -186,7 +190,7 @@ Langkah ini untuk macOS. Butuh **Python 3.11 atau lebih baru** (proyek diuji den
 
 Website publik berjalan di Vercel (paket Hobby, gratis). Vercel mengenali aplikasi Flask di `app.py` secara otomatis, dan file di folder `public/` disajikan langsung sebagai file statis.
 
-1. Di [vercel.com](https://vercel.com), pilih **Add New → Project**, lalu impor repository ini.
+1. Di [vercel.com](https://vercel.com), pilih **Add New â Project**, lalu impor repository ini.
 2. Di **Environment Variables**, tambahkan `GEMINI_API_KEY` (dan `GEMINI_MODEL` jika perlu).
 3. Tekan **Deploy**. Setiap push ke branch `main` akan ter-deploy otomatis.
 
@@ -200,10 +204,10 @@ Lomba ini mewajibkan transparansi penggunaan AI. Berikut rinciannya.
 
 **1. AI sebagai fitur di dalam website: Gemini API (Google)**
 
-- Dipakai untuk 4 mode penyederhanaan, kamus kontekstual, dan pembuatan kuis, melalui library `google-genai`.
+- Dipakai untuk 4 mode penyederhanaan (dengan 4 pilihan jenjang pembaca), kamus kontekstual, dan pembuatan kuis, melalui library `google-genai`.
 - AI diminta memakai bahasa Indonesia sederhana dan tidak menambah informasi di luar materi asli.
 - Hasil dan kuis untuk tombol **Coba demo** dibuat sekali dengan Gemini dari contoh materi, lalu diperiksa dan dirapikan sebelum disimpan di folder `sample/`. Hal ini juga dijelaskan di panel demo dan halaman Tentang.
-- AI tetap bisa keliru, sehingga pengguna diingatkan untuk membandingkan hasil dengan materi asli.
+- AI tetap bisa keliru, sehingga pengguna diingatkan untuk membandingkan hasil dengan materi asli lewat bagian **Bandingkan dengan materi asli**.
 
 **2. AI sebagai asisten pemrograman: Claude Code (Anthropic)**
 
@@ -260,13 +264,14 @@ Catatan font:
 **Privasi**
 
 - Tidak ada akun, dan materi **tidak disimpan di server**. Materi hanya diproses, lalu dibuang.
-- Agar bisa diolah, materi dikirim ke Gemini API versi gratis. Google dapat memakai data tersebut untuk meningkatkan layanannya. Karena itu, pengguna diingatkan untuk tidak memasukkan data pribadi.
+- Agar bisa diolah, materi dikirim ke Gemini API versi gratis. Google dapat memakai data tersebut untuk meningkatkan layanannya, dan petugas Google dapat membacanya. Karena itu, peringatan agar tidak memasukkan data pribadi ditampilkan tepat di atas kolom input.
 - Pengaturan tampilan dan riwayat materi hanya disimpan di browser pengguna (`localStorage`) dan bisa dihapus kapan saja.
 
 **Batasan**
 
 - Teks maksimal 15.000 karakter sekali proses. PDF maksimal 4 MB dan harus berisi teks (PDF hasil scan belum bisa dibaca).
-- Suara bahasa Indonesia paling lengkap ada di Google Chrome (desktop dan Android).
+- Hasil AI bisa sedikit mengubah makna, terutama pada jenjang SD yang kalimatnya paling pendek. Karena itu materi asli selalu bisa dibuka di bawah hasil.
+- Suara bahasa Indonesia paling lengkap ada di Google Chrome (desktop dan Android). Pilihan suara hanya muncul jika perangkat punya lebih dari satu suara bahasa Indonesia.
 - Satu perangkat bisa mengirim hingga 20 permintaan AI per menit, agar kuota tetap aman untuk semua pengunjung.
 - Website memakai server gratis, sehingga akses pertama setelah lama tidak dibuka bisa sedikit lebih lambat.
 
