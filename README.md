@@ -7,7 +7,7 @@ BacaMudah adalah website alat bantu baca berbasis AI. Pengguna menempelkan teks 
 | | |
 |---|---|
 | Website | **https://bacamudah.vercel.app** |
-| Video demo | [ISI: tautan YouTube] |
+| Video demo | **https://youtu.be/_ubcMbisZRI** |
 | Lomba | IT RUSH 2026 (HIMATIF UNIB), subtema 5: Pendidikan, Tata Kelola, dan Teknologi Inklusif |
 | Tim | Sangatta Keren |
 
@@ -87,15 +87,15 @@ Aksesibilitas adalah inti dari BacaMudah, bukan tambahan.
 
 ```
 Browser (HTML, CSS, JavaScript)
-   â  teks materi / file PDF
-   â¼
+   │  teks materi / file PDF
+   ▼
 Server Flask (Python)
-   ââ pypdf ............ mengambil teks dari PDF
-   ââ prompts.py ....... menyusun perintah untuk AI
-   ââ ai.py ............ memanggil Gemini API dan memeriksa jawabannya
-   ââ rate_limit.py .... membatasi 20 permintaan per menit per perangkat
-   â
-   â¼
+   ├─ pypdf ............ mengambil teks dari PDF
+   ├─ prompts.py ....... menyusun perintah untuk AI
+   ├─ ai.py ............ memanggil Gemini API dan memeriksa jawabannya
+   └─ rate_limit.py .... membatasi 20 permintaan per menit per perangkat
+   │
+   ▼
 Gemini API (Google)
 ```
 
@@ -113,10 +113,10 @@ Gemini API (Google)
 | GET | `/` | Halaman utama |
 | GET | `/tentang` | Halaman Tentang |
 | GET | `/health` | Cek status server |
-| POST | `/api/extract-pdf` | Unggah PDF â `{ "text": "..." }` |
-| POST | `/api/process` | `{ "text", "mode", "level" }` â `{ "result": "..." }` (`level`: `sd`, `smp`, `sma`, atau `mahasiswa`; bawaan `smp`) |
-| POST | `/api/quiz` | `{ "text" }` â `{ "questions": [...] }` |
-| POST | `/api/define` | `{ "term", "context" }` â `{ "term", "definition" }` |
+| POST | `/api/extract-pdf` | Unggah PDF → `{ "text": "..." }` |
+| POST | `/api/process` | `{ "text", "mode", "level" }` → `{ "result": "..." }` (`level`: `sd`, `smp`, `sma`, atau `mahasiswa`; bawaan `smp`) |
+| POST | `/api/quiz` | `{ "text" }` → `{ "questions": [...] }` |
+| POST | `/api/define` | `{ "term", "context" }` → `{ "term", "definition" }` |
 
 Semua error API dikembalikan sebagai JSON `{ "error": "pesan ramah" }` dengan status code yang sesuai.
 
@@ -124,20 +124,20 @@ Semua error API dikembalikan sebagai JSON `{ "error": "pesan ramah" }` dengan st
 
 ```
 bacamudah/
-âââ app.py              # Aplikasi Flask: halaman, endpoint API, penanganan error
-âââ ai.py               # Pemanggil Gemini, coba ulang, dan validasi kuis
-âââ prompts.py          # Template perintah AI untuk tiap mode, kuis, dan kamus
-âââ pdf_utils.py        # Mengambil teks dari PDF
-âââ rate_limit.py       # Pembatas jumlah permintaan per perangkat
-âââ templates/          # Halaman HTML (Jinja2)
-âââ public/static/
-â   âââ css/style.css   # Seluruh tampilan, termasuk 4 tema warna
-â   âââ js/             # app, settings, tts, quiz, dictionary, history, pdf-export, demo
-â   âââ fonts/          # Lexend dan OpenDyslexic (di-host sendiri) + font untuk PDF
-â   âââ img/logo.svg
-âââ sample/             # Contoh materi dan data demo
-âââ requirements.txt
-âââ .env.example        # Contoh variabel lingkungan (tanpa key asli)
+├── app.py              # Aplikasi Flask: halaman, endpoint API, penanganan error
+├── ai.py               # Pemanggil Gemini, coba ulang, dan validasi kuis
+├── prompts.py          # Template perintah AI untuk tiap mode, kuis, dan kamus
+├── pdf_utils.py        # Mengambil teks dari PDF
+├── rate_limit.py       # Pembatas jumlah permintaan per perangkat
+├── templates/          # Halaman HTML (Jinja2)
+├── public/static/
+│   ├── css/style.css   # Seluruh tampilan, termasuk 4 tema warna
+│   ├── js/             # app, settings, tts, quiz, dictionary, history, pdf-export, demo
+│   ├── fonts/          # Lexend dan OpenDyslexic (di-host sendiri) + font untuk PDF
+│   └── img/logo.svg
+├── sample/             # Contoh materi dan data demo
+├── requirements.txt
+└── .env.example        # Contoh variabel lingkungan (tanpa key asli)
 ```
 
 ---
@@ -190,7 +190,7 @@ Langkah ini untuk macOS. Butuh **Python 3.11 atau lebih baru** (proyek diuji den
 
 Website publik berjalan di Vercel (paket Hobby, gratis). Vercel mengenali aplikasi Flask di `app.py` secara otomatis, dan file di folder `public/` disajikan langsung sebagai file statis.
 
-1. Di [vercel.com](https://vercel.com), pilih **Add New â Project**, lalu impor repository ini.
+1. Di [vercel.com](https://vercel.com), pilih **Add New → Project**, lalu impor repository ini.
 2. Di **Environment Variables**, tambahkan `GEMINI_API_KEY` (dan `GEMINI_MODEL` jika perlu).
 3. Tekan **Deploy**. Setiap push ke branch `main` akan ter-deploy otomatis.
 
